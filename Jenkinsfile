@@ -5,10 +5,10 @@ pipeline {
             steps { checkout scm }
         }
         stage('Build Backend') {
-            steps { dir('backend') { bat 'mvn clean package -DskipTests' } }
+            steps { dir('backend') { bat 'mvnw.cmd clean package -DskipTests' } }
         }
         stage('Tests Backend') {
-            steps { dir('backend') { bat 'mvn test' } }
+            steps { dir('backend') { bat 'mvnw.cmd test' } }
             post {
                 always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
             }
