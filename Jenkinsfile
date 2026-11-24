@@ -5,10 +5,10 @@ pipeline {
             steps { checkout scm }
         }
         stage('Build Backend') {
-            steps { dir('backend') { bat 'mvnw.cmd clean package -DskipTests' } }
+            steps { dir('backend') { sh 'sed -i "s/\\r$//" mvnw && chmod +x mvnw && ./mvnw clean package -DskipTests' } }
         }
         stage('Tests Backend') {
-            steps { dir('backend') { bat 'mvnw.cmd test' } }
+            steps { dir('backend') { sh './mvnw test' } }
             post {
                 always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
             }
@@ -16,8 +16,8 @@ pipeline {
         stage('Build Frontend') {
             steps {
                 dir('frontend') {
-                    bat 'npm install'
-                    bat 'npx ng build'
+                    sh 'npm install'
+                    sh 'npx ng build'
                 }
             }
         }
