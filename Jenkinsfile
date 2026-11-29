@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    environment {
+        IMAGE = 'olfakourchide/back-app:1.0'
+    }
     stages {
         stage('Checkout SCM') {
             steps { checkout scm }
@@ -23,6 +26,17 @@ pipeline {
         }
         stage('Livrable') {
             steps { archiveArtifacts artifacts: 'backend/target/*.jar, frontend/dist/**', allowEmptyArchive: true }
+        }
+        stage('Build Docker Image') {
+            steps { dir('backend') { sh 'docker build -t $IMAGE .' } }
+        }
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh 'docker push $IMAGE'
+                }
+            }
         }
     }
 }
