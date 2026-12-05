@@ -16,6 +16,22 @@ pipeline {
                 always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
             }
         }
+        stage('SonarQube') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('sonarqube') {
+                        sh './mvnw sonar:sonar -Dsonar.projectKey=back-app -Dsonar.projectName=back-app'
+                    }
+                }
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
         stage('Build Frontend') {
             steps {
                 dir('frontend') {
