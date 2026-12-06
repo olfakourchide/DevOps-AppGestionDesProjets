@@ -20,7 +20,7 @@ pipeline {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('sonarqube') {
-                        sh './mvnw sonar:sonar -Dsonar.projectKey=back-app -Dsonar.projectName=back-app'
+                        sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=back-app -Dsonar.projectName=back-app'
                     }
                 }
             }
