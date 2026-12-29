@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        IMAGE = 'olfakourchide/back-app:1.0'
+        IMAGE = "olfakourchide/back-app:${env.BUILD_NUMBER}"
     }
     stages {
         stage('Checkout SCM') {
@@ -52,6 +52,12 @@ pipeline {
                     sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
                     sh 'docker push $IMAGE'
                 }
+            }
+        }
+        stage('Deploy Kubernetes') {
+            steps {
+                sh 'kubectl set image deployment/backend backend=$IMAGE -n devops'
+                sh 'kubectl rollout status deployment/backend -n devops --timeout=600s'
             }
         }
     }
